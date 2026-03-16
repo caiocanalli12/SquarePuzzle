@@ -219,11 +219,10 @@ public class Main extends EngineFrame {
             }
 
             int[][] dirs = {
-
-                {-1, 0},    //cima
-                {1, 0},     //baixo
-                {0, -1},    //esquerda
-                {0, 1}      //direita
+                {-1, 0}, //cima
+                {1, 0}, //baixo
+                {0, -1}, //esquerda
+                {0, 1} //direita
             };
 
             int[] d = dirs[(int) (Math.random() * 4)];  //escolhe uma das 4 direções aleatoriamente
@@ -274,10 +273,11 @@ public class Main extends EngineFrame {
         for (int i = 0; i < TAMANHO; i++) {
             for (int j = 0; j < TAMANHO; j++) {
 
-                if (grade[i][j] == null)
+                if (grade[i][j] == null) {
                     c[i * 3 + j] = '8';
-                else
+                } else {
                     c[i * 3 + j] = (char) (grade[i][j].getValor() + '0');
+                }
 
             }
         }
@@ -301,15 +301,21 @@ public class Main extends EngineFrame {
 
     private boolean executarBacktracking(String estado, int lv, int cv, int profundidade) {
 
-        if (profundidade > 500) return false;
+        if (profundidade > 500) {
+            return false;
+        }
 
-        if (estado.equals("012345678")) return true;
+        if (estado.equals("012345678")) {
+            return true;
+        }
 
-        if (visitados.contains(estado)) return false;
+        if (visitados.contains(estado)) {
+            return false;
+        }
         visitados.add(estado);
 
-        int[] vL = {-1,0,1,0};
-        int[] vC = {0,1,0,-1};
+        int[] vL = {-1, 0, 1, 0};
+        int[] vC = {0, 1, 0, -1};
 
         for (int i = 0; i < 4; i++) {
 
@@ -342,9 +348,14 @@ public class Main extends EngineFrame {
         int lv = -1;
         int cv = -1;
 
-        for(int i=0;i<TAMANHO;i++)
-            for(int j=0;j<TAMANHO;j++)
-                if(grade[i][j]==null){lv=i;cv=j;}
+        for (int i = 0; i < TAMANHO; i++) {
+            for (int j = 0; j < TAMANHO; j++) {
+                if (grade[i][j] == null) {
+                    lv = i;
+                    cv = j;
+                }
+            }
+        }
 
         if (executarBacktracking(inicial, lv, cv, 0)) {
 
@@ -358,17 +369,21 @@ public class Main extends EngineFrame {
 
     private void realizarMovimentoVazio(int nL, int nC) {
 
-        int lv=-1, cv=-1;
+        int lv = -1, cv = -1;
 
-        for(int i=0;i<3;i++)
-            for(int j=0;j<3;j++)
-                if(grade[i][j]==null){lv=i;cv=j;}
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                if (grade[i][j] == null) {
+                    lv = i;
+                    cv = j;
+                }
+            }
+        }
 
         grade[lv][cv] = grade[nL][nC];
         grade[nL][nC] = null;
 
         recalcularPosicoes();
-
         venceu = verificarVitoria();
     }
 
