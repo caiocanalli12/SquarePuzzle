@@ -1,9 +1,6 @@
 package template;
 
 import br.com.davidbuzatto.jsge.core.engine.EngineFrame;
-import br.com.davidbuzatto.jsge.core.utils.CoreUtils;
-import br.com.davidbuzatto.jsge.core.utils.DrawingUtils;
-import br.com.davidbuzatto.jsge.geom.Rectangle;
 import br.com.davidbuzatto.jsge.image.Image;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15,8 +12,6 @@ public class Main extends EngineFrame {
     private Peca[][] grade;
     private double tamanhoPeca;
     private Image imagemPeca;
-
-    private Image logo;
 
     private List<int[]> rotaSolucao;
     private HashSet<String> visitados;
@@ -33,7 +28,6 @@ public class Main extends EngineFrame {
     private boolean venceu = false;
 
     public Main() {
-
         super(700, 600, "Quebra-Cabeça", 120, true);
     }
 
@@ -48,7 +42,6 @@ public class Main extends EngineFrame {
         visitados = new HashSet<>();
 
         for (int i = 0; i < TAMANHO; i++) {
-
             for (int j = 0; j < TAMANHO; j++) {
 
                 grade[i][j] = new Peca(
@@ -58,6 +51,7 @@ public class Main extends EngineFrame {
                         i * TAMANHO + j,
                         imagemPeca
                 );
+
             }
         }
 
@@ -66,6 +60,32 @@ public class Main extends EngineFrame {
 
     @Override
     public void update(double delta) {
+
+        if (isMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+
+            int mx = getMouseX();
+            int my = getMouseY();
+
+            if (mx >= 610 && mx <= 690) {
+
+                if (my >= 50 && my <= 100) {
+                    embaralhar();
+                    return;
+                }
+
+                if (my >= 120 && my <= 170) {
+                    reiniciar();
+                    return;
+                }
+
+                if (my >= 190 && my <= 240) {
+                    iniciarBacktracking();
+                    return;
+                }
+
+            }
+
+        }
 
         if (resolvendo) {
 
@@ -99,38 +119,39 @@ public class Main extends EngineFrame {
             int my = getMouseY();
 
             if (mx < 600) {
+
                 for (int i = 0; i < TAMANHO; i++) {
                     for (int j = 0; j < TAMANHO; j++) {
+
                         if (grade[i][j] != null) {
+
                             if (grade[i][j].intercepta(mx, my)) {
                                 moverPeca(i, j);
                             }
+
                         }
+
                     }
                 }
-            } else {
-                if (mx >= 610 && mx <= 690) {
-                    if (my >= 50 && my <= 100) {
-                        embaralhar();
-                    } else if (my >= 120 && my <= 170) {
-                        reiniciar();
-                    } else if (my >= 190 && my <= 240) {
-                        iniciarBacktracking();
-                    }
-                }
+
             }
+
         }
+
     }
 
     @Override
     public void draw() {
+
         clearBackground(WHITE);
 
         for (int i = 0; i < TAMANHO; i++) {
             for (int j = 0; j < TAMANHO; j++) {
+
                 if (grade[i][j] != null) {
                     grade[i][j].desenhar(this, TAMANHO);
                 }
+
             }
         }
 
@@ -149,10 +170,9 @@ public class Main extends EngineFrame {
         drawText(String.format("%02d/%02d", movimentosExecutados, movimentosTotais), 620, 270, 20, BLACK);
 
         if (venceu) {
-            drawText("WIN!", 605, 310, 20, GREEN);
-            movimentosExecutados = 0;
-            movimentosTotais = 0;
+            drawText("WIN!", 610, 310, 20, GREEN);
         }
+
     }
 
     private void moverPeca(int lin, int col) {
@@ -179,68 +199,96 @@ public class Main extends EngineFrame {
                     venceu = verificarVitoria();
 
                     break;
+
                 }
+
             }
+
         }
+
     }
 
     private void recalcularPosicoes() {
 
         for (int i = 0; i < TAMANHO; i++) {
-
             for (int j = 0; j < TAMANHO; j++) {
 
                 if (grade[i][j] != null) {
                     grade[i][j].setPos(j * tamanhoPeca, i * tamanhoPeca);
                 }
+
             }
         }
+
     }
 
     private void reiniciar() {
+
+        resolvendo = false;
+
+        rotaSolucao.clear();
+        visitados.clear();
+
+        passoAtual = 0;
+        tempoPasso = 0;
+
         create();
+
         movimentosExecutados = 0;
         movimentosTotais = 0;
+
         venceu = false;
+
     }
 
     private void embaralhar() {
-        for (int i = 0; i < 1000; i++) {    //numero alto de movimentos para embaralhar top
+
+        resolvendo = false;
+
+        for (int i = 0; i < 1000; i++) {
+
             int linVazia = -1;
             int colVazia = -1;
 
-            for (int r = 0; r < TAMANHO; r++) { //localiza onde está o espaço vazio
+            for (int r = 0; r < TAMANHO; r++) {
                 for (int c = 0; c < TAMANHO; c++) {
+
                     if (grade[r][c] == null) {
                         linVazia = r;
                         colVazia = c;
                     }
+
                 }
             }
 
             int[][] dirs = {
-                {-1, 0}, //cima
-                {1, 0}, //baixo
-                {0, -1}, //esquerda
-                {0, 1} //direita
+                {-1, 0},
+                {1, 0},
+                {0, -1},
+                {0, 1}
             };
 
-            int[] d = dirs[(int) (Math.random() * 4)];  //escolhe uma das 4 direções aleatoriamente
+            int[] d = dirs[(int) (Math.random() * 4)];
 
-            //posição da peça vizinha a mover para o buraco
             int nl = linVazia + d[0];
             int nc = colVazia + d[1];
 
-            ///verifica se essa posição vizinha e válida
             if (nl >= 0 && nl < TAMANHO && nc >= 0 && nc < TAMANHO) {
+
                 grade[linVazia][colVazia] = grade[nl][nc];
-                grade[nl][nc] = null;                           //move a peca e define a posição onde a peça estava como o novo vazio
+                grade[nl][nc] = null;
+
             }
+
         }
+
         recalcularPosicoes();
+
         movimentosExecutados = 0;
         movimentosTotais = 0;
+
         venceu = false;
+
     }
 
     private boolean verificarVitoria() {
@@ -264,6 +312,7 @@ public class Main extends EngineFrame {
         }
 
         return true;
+
     }
 
     private String lerEstadoAtual() {
@@ -283,6 +332,7 @@ public class Main extends EngineFrame {
         }
 
         return new String(c);
+
     }
 
     private String trocar(String s, int l1, int c1, int l2, int c2) {
@@ -297,21 +347,17 @@ public class Main extends EngineFrame {
         a[p2] = t;
 
         return new String(a);
+
     }
 
     private boolean executarBacktracking(String estado, int lv, int cv, int profundidade) {
 
-        if (profundidade > 500) {
-            return false;
-        }
+        if (profundidade > 500) return false;
 
-        if (estado.equals("012345678")) {
-            return true;
-        }
+        if (estado.equals("012345678")) return true;
 
-        if (visitados.contains(estado)) {
-            return false;
-        }
+        if (visitados.contains(estado)) return false;
+
         visitados.add(estado);
 
         int[] vL = {-1, 0, 1, 0};
@@ -332,10 +378,13 @@ public class Main extends EngineFrame {
                     return true;
 
                 }
+
             }
+
         }
 
         return false;
+
     }
 
     private void iniciarBacktracking() {
@@ -350,10 +399,12 @@ public class Main extends EngineFrame {
 
         for (int i = 0; i < TAMANHO; i++) {
             for (int j = 0; j < TAMANHO; j++) {
+
                 if (grade[i][j] == null) {
                     lv = i;
                     cv = j;
                 }
+
             }
         }
 
@@ -365,18 +416,21 @@ public class Main extends EngineFrame {
             resolvendo = true;
 
         }
+
     }
 
     private void realizarMovimentoVazio(int nL, int nC) {
 
         int lv = -1, cv = -1;
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
+        for (int i = 0; i < TAMANHO; i++) {
+            for (int j = 0; j < TAMANHO; j++) {
+
                 if (grade[i][j] == null) {
                     lv = i;
                     cv = j;
                 }
+
             }
         }
 
@@ -384,11 +438,13 @@ public class Main extends EngineFrame {
         grade[nL][nC] = null;
 
         recalcularPosicoes();
+
         venceu = verificarVitoria();
+
     }
 
     public static void main(String[] args) {
-
         new Main();
     }
+
 }
